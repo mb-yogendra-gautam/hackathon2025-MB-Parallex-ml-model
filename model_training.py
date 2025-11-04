@@ -96,6 +96,8 @@ class ModelTrainer:
         - RMSE (Root Mean Squared Error): Penalizes large errors
         - R² Score: Proportion of variance explained (0-1, higher is better)
         - MAPE (Mean Absolute Percentage Error): Error as percentage
+        - Accuracy (10%): Percentage of predictions within 10% of actual value
+        - Accuracy (20%): Percentage of predictions within 20% of actual value
         
         Args:
             y_true: Actual values
@@ -112,12 +114,19 @@ class ModelTrainer:
         # MAPE (avoid division by zero)
         mape = np.mean(np.abs((y_true - y_pred) / (y_true + 1e-10))) * 100
         
+        # Accuracy: Percentage of predictions within threshold
+        # For regression, we define accuracy as % within X% of actual value
+        within_10_pct = np.mean(np.abs((y_true - y_pred) / (y_true + 1e-10)) <= 0.10) * 100
+        within_20_pct = np.mean(np.abs((y_true - y_pred) / (y_true + 1e-10)) <= 0.20) * 100
+        
         metrics = {
             'model': model_name,
             'mae': mae,
             'rmse': rmse,
             'r2_score': r2,
-            'mape': mape
+            'mape': mape,
+            'accuracy_10pct': within_10_pct,
+            'accuracy_20pct': within_20_pct
         }
         
         return metrics
@@ -157,12 +166,16 @@ class ModelTrainer:
         print(f"  RMSE: ${train_metrics['rmse']:,.2f}")
         print(f"  R²:   {train_metrics['r2_score']:.4f}")
         print(f"  MAPE: {train_metrics['mape']:.2f}%")
+        print(f"  Accuracy (±10%): {train_metrics['accuracy_10pct']:.2f}%")
+        print(f"  Accuracy (±20%): {train_metrics['accuracy_20pct']:.2f}%")
         
         print("\nTesting Metrics:")
         print(f"  MAE:  ${test_metrics['mae']:,.2f}")
         print(f"  RMSE: ${test_metrics['rmse']:,.2f}")
         print(f"  R²:   {test_metrics['r2_score']:.4f}")
         print(f"  MAPE: {test_metrics['mape']:.2f}%")
+        print(f"  Accuracy (±10%): {test_metrics['accuracy_10pct']:.2f}%")
+        print(f"  Accuracy (±20%): {test_metrics['accuracy_20pct']:.2f}%")
         
         # Feature importance (coefficients)
         feature_importance = pd.DataFrame({
@@ -219,12 +232,16 @@ class ModelTrainer:
         print(f"  RMSE: ${train_metrics['rmse']:,.2f}")
         print(f"  R²:   {train_metrics['r2_score']:.4f}")
         print(f"  MAPE: {train_metrics['mape']:.2f}%")
+        print(f"  Accuracy (±10%): {train_metrics['accuracy_10pct']:.2f}%")
+        print(f"  Accuracy (±20%): {train_metrics['accuracy_20pct']:.2f}%")
         
         print("\nTesting Metrics:")
         print(f"  MAE:  ${test_metrics['mae']:,.2f}")
         print(f"  RMSE: ${test_metrics['rmse']:,.2f}")
         print(f"  R²:   {test_metrics['r2_score']:.4f}")
         print(f"  MAPE: {test_metrics['mape']:.2f}%")
+        print(f"  Accuracy (±10%): {test_metrics['accuracy_10pct']:.2f}%")
+        print(f"  Accuracy (±20%): {test_metrics['accuracy_20pct']:.2f}%")
         
         # Feature importance
         feature_importance = pd.DataFrame({
@@ -283,12 +300,16 @@ class ModelTrainer:
         print(f"  RMSE: ${train_metrics['rmse']:,.2f}")
         print(f"  R²:   {train_metrics['r2_score']:.4f}")
         print(f"  MAPE: {train_metrics['mape']:.2f}%")
+        print(f"  Accuracy (±10%): {train_metrics['accuracy_10pct']:.2f}%")
+        print(f"  Accuracy (±20%): {train_metrics['accuracy_20pct']:.2f}%")
         
         print("\nTesting Metrics:")
         print(f"  MAE:  ${test_metrics['mae']:,.2f}")
         print(f"  RMSE: ${test_metrics['rmse']:,.2f}")
         print(f"  R²:   {test_metrics['r2_score']:.4f}")
         print(f"  MAPE: {test_metrics['mape']:.2f}%")
+        print(f"  Accuracy (±10%): {test_metrics['accuracy_10pct']:.2f}%")
+        print(f"  Accuracy (±20%): {test_metrics['accuracy_20pct']:.2f}%")
         
         # Feature importance
         feature_importance = pd.DataFrame({
@@ -542,11 +563,23 @@ if __name__ == "__main__":
     # Step 3: Train all models
     models = trainer.train_all_models(X_train, y_train, X_test, y_test)
     
-    # Step 4: Generate prediction plots for best model
+    # Step 4: Generate prediction plots for all models
+    print("\n" + "="*80)
+    print("GENERATING PREDICTION PLOTS")
+    print("="*80)
+    
+    for model_name, model in models.items():
+        print(f"\nGenerating plot for {model_name}...")
+        y_pred = model.predict(X_test)
+        trainer.plot_predictions(
+            y_test, 
+            y_pred, 
+            model_name.replace('_', ' ').title(),
+            save_path=f'prediction_plot_{model_name}.png'
+        )
+    
+    # Get best model for cross-validation
     best_model = trainer.best_model
-    y_pred = best_model.predict(X_test)
-    trainer.plot_predictions(y_test, y_pred, trainer.best_model_name, 
-                            save_path='prediction_plot.png')
     
     # Step 5: Cross-validation on best model
     print("\n" + "="*80)
@@ -582,12 +615,14 @@ if __name__ == "__main__":
     print(f"\nBest Model: {trainer.best_model_name}")
     print(f"Models saved in current directory")
     print(f"Model info saved to: model_info.json")
-    print(f"Prediction plot saved to: prediction_plot.png")
+    print(f"\nPrediction plots saved:")
+    for model_name in models.keys():
+        print(f"  - prediction_plot_{model_name}.png")
     
     print("\n" + "="*80)
     print("NEXT STEPS")
     print("="*80)
     print("1. Review model performance metrics")
-    print("2. Check prediction_plot.png for visual assessment")
+    print("2. Check prediction_plot_*.png files for visual assessment of each model")
     print("3. Use the trained model for predictions (see prediction_service.py)")
     print("4. Consider retraining with more data as it becomes available")

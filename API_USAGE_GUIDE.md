@@ -62,14 +62,41 @@ POST /predict?model_name=<model_name>
 curl -X POST http://localhost:8000/predict?model_name=random_forest \
   -H "Content-Type: application/json" \
   -d '{
-    "member_count": 120,
-    "staff_count": 6,
-    "marketing_spend": 2000,
-    "class_count": 12,
+    "member_count": 300,
+    "staff_count": 12,
+    "trainer_count": 8,
+    "marketing_spend": 150,
+    "class_count": 8,
+    "daily_visitors": 105,
+    "membership_revenue": 9500,
+    "class_revenue": 1575,
+    "pt_revenue": 4200,
+    "retail_revenue": 470,
     "month": 3,
-    "revenue_lag_1": 65000
+    "day_of_week": 2,
+    "total_revenue_lag_1": 5200,
+    "total_revenue_lag_7": 5100,
+    "member_count_lag_1": 298,
+    "daily_visitors_lag_1": 103,
+    "total_revenue_rolling_mean_7": 5150,
+    "member_count_rolling_mean_7": 298
   }'
 ```
+
+**Required Fields:**
+- `member_count`, `staff_count`, `trainer_count`: Team size
+- `marketing_spend`: Daily marketing budget
+- `class_count`: Number of classes per day
+- `daily_visitors`: Daily visitor count
+- `month`, `day_of_week`: Date information
+
+**Optional Fields (recommended for better accuracy):**
+- Revenue streams: `membership_revenue`, `class_revenue`, `pt_revenue`, etc.
+- Lag features: Historical values from 1, 7, and 14 days ago
+- Rolling features: 7, 14, and 30-day averages and standard deviations
+- Member dynamics: `new_members`, `churned_members`
+
+See `/docs` for complete field descriptions.
 
 **Models:**
 
@@ -89,12 +116,18 @@ POST /predict-all
 curl -X POST http://localhost:8000/predict-all \
   -H "Content-Type: application/json" \
   -d '{
-    "member_count": 120,
-    "staff_count": 6,
-    "marketing_spend": 2000,
-    "class_count": 12,
+    "member_count": 300,
+    "staff_count": 12,
+    "trainer_count": 8,
+    "marketing_spend": 150,
+    "class_count": 8,
+    "daily_visitors": 105,
+    "membership_revenue": 9500,
+    "class_revenue": 1575,
+    "pt_revenue": 4200,
     "month": 3,
-    "revenue_lag_1": 65000
+    "day_of_week": 2,
+    "total_revenue_lag_1": 5200
   }'
 ```
 
@@ -139,16 +172,23 @@ curl -X POST http://localhost:8000/scenario?model_name=xgboost \
   -H "Content-Type: application/json" \
   -d '{
     "base_data": {
-      "member_count": 120,
-      "staff_count": 6,
-      "marketing_spend": 2000,
-      "class_count": 12,
+      "member_count": 300,
+      "staff_count": 12,
+      "trainer_count": 8,
+      "marketing_spend": 150,
+      "class_count": 8,
+      "daily_visitors": 105,
+      "membership_revenue": 9500,
+      "class_revenue": 1575,
+      "pt_revenue": 4200,
       "month": 3,
-      "revenue_lag_1": 65000
+      "day_of_week": 2,
+      "total_revenue_lag_1": 5200
     },
     "changes": {
-      "marketing_spend": 500,
-      "staff_count": 1,
+      "marketing_spend": 50,
+      "staff_count": 2,
+      "trainer_count": 1,
       "class_count": 3
     }
   }'
@@ -167,16 +207,19 @@ curl -X POST http://localhost:8000/scenario-all \
   -H "Content-Type: application/json" \
   -d '{
     "base_data": {
-      "member_count": 120,
-      "staff_count": 6,
-      "marketing_spend": 2000,
-      "class_count": 12,
+      "member_count": 300,
+      "staff_count": 12,
+      "trainer_count": 8,
+      "marketing_spend": 150,
+      "class_count": 8,
+      "daily_visitors": 105,
       "month": 3,
-      "revenue_lag_1": 65000
+      "day_of_week": 2,
+      "total_revenue_lag_1": 5200
     },
     "changes": {
-      "marketing_spend": 500,
-      "staff_count": 1
+      "marketing_spend": 50,
+      "staff_count": 2
     }
   }'
 ```
@@ -222,12 +265,23 @@ curl -X POST http://localhost:8000/scenario-all \
 import requests
 
 test_data = {
-    "member_count": 120,
-    "staff_count": 6,
-    "marketing_spend": 2000,
-    "class_count": 12,
+    "member_count": 300,
+    "staff_count": 12,
+    "trainer_count": 8,
+    "marketing_spend": 150,
+    "class_count": 8,
+    "daily_visitors": 105,
+    "membership_revenue": 9500,
+    "class_revenue": 1575,
+    "pt_revenue": 4200,
     "month": 3,
-    "revenue_lag_1": 65000
+    "day_of_week": 2,
+    "total_revenue_lag_1": 5200,
+    "total_revenue_lag_7": 5100,
+    "member_count_lag_1": 298,
+    "daily_visitors_lag_1": 103,
+    "total_revenue_rolling_mean_7": 5150,
+    "member_count_rolling_mean_7": 298
 }
 
 # Test Linear Regression
@@ -258,12 +312,22 @@ print(response.json())
 import requests
 
 test_data = {
-    "member_count": 120,
-    "staff_count": 6,
-    "marketing_spend": 2000,
-    "class_count": 12,
+    "member_count": 300,
+    "staff_count": 12,
+    "trainer_count": 8,
+    "marketing_spend": 150,
+    "class_count": 8,
+    "daily_visitors": 105,
+    "membership_revenue": 9500,
+    "class_revenue": 1575,
+    "pt_revenue": 4200,
     "month": 3,
-    "revenue_lag_1": 65000
+    "day_of_week": 2,
+    "total_revenue_lag_1": 5200,
+    "total_revenue_lag_7": 5100,
+    "member_count_lag_1": 298,
+    "daily_visitors_lag_1": 103,
+    "total_revenue_rolling_mean_7": 5150
 }
 
 response = requests.post(
